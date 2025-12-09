@@ -1,70 +1,58 @@
 # 📦 JucaEstok - Sistema de Gerenciamento de Estoque
 
-> Modelagem de banco de dados SQL para controle de inventário multi-filial.
+> Projeto de modelagem de banco de dados SQL para controle de inventário descentralizado em múltiplas filiais.
 
-![Status do Projeto](https://img.shields.io/badge/Status-Concluído-green) ![SQL](https://img.shields.io/badge/Linguagem-SQL-blue) ![Database](https://img.shields.io/badge/Database-MySQL-orange)
+![Status](https://img.shields.io/badge/Status-Concluído-green) ![Database](https://img.shields.io/badge/Database-MySQL-blue) ![Language](https://img.shields.io/badge/Linguagem-SQL-orange)
 
-## 📄 Sobre o Projeto
+## 📋 Sobre o Projeto
 
-O **JucaEstok** é um projeto de banco de dados relacional desenvolvido para gerenciar o estoque de uma rede de empórios. O objetivo principal é resolver o problema de descentralização de informações, permitindo o controle unificado de produtos espalhados por diversas filiais.
+O **JucaEstok** é um sistema de banco de dados relacional desenvolvido para resolver o problema de controle de estoque em redes de varejo. O sistema permite rastrear a quantidade exata de produtos em diferentes lojas físicas, centralizando a informação para a tomada de decisão.
 
-O sistema foi modelado para atender a requisitos reais de negócio, como cálculo de estoque global, alertas de reposição e gestão de dados de contato das filiais.
+O foco principal é o processamento de dados para gerar relatórios de reposição e auditoria de inventário global.
 
-## 🎯 Funcionalidades e Regras de Negócio
+## 🎯 Funcionalidades
 
-O banco de dados foi projetado para responder às seguintes perguntas de negócio:
+O banco de dados foi modelado para atender aos seguintes requisitos de negócio:
 
-- [x] **Controle de Estoque por Filial:** Quanto de cada produto existe em cada loja?
-- [x] **Estoque Unificado:** Qual o total de produtos somando todas as unidades da rede?
-- [x] **Alerta de Reposição:** Quais produtos estão com "Estoque Baixo" (menos de 30 unidades) e em qual filial isso ocorre?
-- [x] **Gestão de Filiais:** Cadastro de lojas e contato dos responsáveis.
-- [x] **Relatórios Gerenciais:** Listagens completas para auditoria de inventário.
+- [x] **Gestão Multi-Filial:** Cadastro de diversas lojas e contatos de gerentes.
+- [x] **Rastreio de Estoque:** Associação de produtos a filiais específicas com quantidades individuais.
+- [x] **Cálculo Global:** Soma automática do estoque de um produto em toda a rede.
+- [x] **Alerta de Estoque Baixo:** Identificação automática de produtos com menos de 30 unidades e localização da filial afetada.
+- [x] **Relatórios:** Listagens detalhadas por produto, por filial ou visão geral.
 
-## 🗂️ Estrutura do Repositório
+## 🗂️ Arquivos do Repositório
 
-* `JuccaEstoque.mwb`: Arquivo de modelagem visual (**MySQL Workbench**). Contém o Diagrama Entidade-Relacionamento (DER).
-* `script.sql`: Script DDL/DML completo. Cria o banco, as tabelas e insere dados fictícios para teste.
-* `README.md`: Documentação do projeto.
+| Arquivo | Descrição |
+| :--- | :--- |
+| **`JuccaEstoque.mwb`** | Arquivo de modelagem visual (**MySQL Workbench**). Contém o Diagrama Entidade-Relacionamento (DER). |
+| **`script.sql`** | Script SQL completo (DDL/DML). Cria o banco, as tabelas, insere dados de teste e executa as consultas. |
+| **`README.md`** | Documentação técnica do projeto. |
 
 ## 🛠️ Modelagem de Dados
 
-O projeto utiliza uma modelagem **Muitos-para-Muitos (N:N)** para associar Produtos e Filiais.
+O projeto utiliza uma estrutura relacional normalizada, com um relacionamento **Muitos-para-Muitos (N:N)** entre Produtos e Filiais.
 
-### Diagrama Simplificado
-> **Produtos** `(1:N)` ↔ `(N:1)` **Estoque** `(1:N)` ↔ `(N:1)` **Filiais**
+### Diagrama Simplificado (ER)
 
-* **Tabela Produtos:** Catálogo único de itens.
-* **Tabela Filiais:** Cadastro das lojas físicas.
-* **Tabela Estoque:** Tabela associativa que define a *quantidade* de um produto em uma filial específica.
+```mermaid
+erDiagram
+    PRODUTOS ||--o{ ESTOQUE : "está no"
+    FILIAIS ||--o{ ESTOQUE : "possui"
 
-## 🚀 Como Executar
+    PRODUTOS {
+        int id_produto PK
+        string nome
+        string descricao
+    }
 
-Você pode visualizar ou rodar este projeto de duas formas:
+    FILIAIS {
+        int id_filial PK
+        string nome_filial
+        string contato
+    }
 
-### Opção 1: Visualizar o Modelo (Gráfico)
-1. Tenha o **MySQL Workbench** instalado.
-2. Baixe e abra o arquivo `JuccaEstoque.mwb`.
-3. Você verá o diagrama EER completo com os relacionamentos visuais.
-
-### Opção 2: Rodar o Banco de Dados (SQL)
-1. Abra seu SGBD favorito (MySQL Workbench, DBeaver, phpMyAdmin).
-2. Abra o arquivo `script.sql`.
-3. Execute todo o script. Ele irá:
-    * Criar as tabelas (`CREATE TABLE`).
-    * Inserir dados de exemplo (`INSERT INTO`).
-    * Gerar os relatórios de teste automaticamente.
-
-## 📊 Exemplos de Consultas (Queries)
-
-Abaixo estão algumas das principais queries desenvolvidas no projeto:
-
-**1. Identificar produtos com Estoque Baixo (< 30 un):**
-```sql
-SELECT 
-    p.nome_produto, 
-    f.nome_filial,
-    e.quantidade AS qtd_critica
-FROM Estoque e
-JOIN Produtos p ON e.id_produto = p.id_produto
-JOIN Filiais f ON e.id_filial = f.id_filial
-WHERE e.quantidade < 30;
+    ESTOQUE {
+        int id_filial FK
+        int id_produto FK
+        int quantidade
+    }
