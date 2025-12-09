@@ -1,60 +1,69 @@
-# 📦 JucaEstok - Gerenciador de Estoque
+# 📦 JucaEstok - Sistema de Gerenciamento de Estoque
 
-> Sistema básico de gerenciamento de estoque para redes de empórios com múltiplas filiais.
+> Modelagem de banco de dados SQL para controle de inventário multi-filial.
 
-Este projeto consiste na modelagem de banco de dados (SQL) para o **JucaEstok**, focado em processar dados de inventário, controlar quantidades por filial e gerar relatórios de reposição (estoque baixo).
+![Status do Projeto](https://img.shields.io/badge/Status-Concluído-green) ![SQL](https://img.shields.io/badge/Linguagem-SQL-blue) ![Database](https://img.shields.io/badge/Database-MySQL-orange)
 
-## 📋 Funcionalidades
+## 📄 Sobre o Projeto
 
-O sistema foi modelado para atender aos seguintes requisitos de negócio:
+O **JucaEstok** é um projeto de banco de dados relacional desenvolvido para gerenciar o estoque de uma rede de empórios. O objetivo principal é resolver o problema de descentralização de informações, permitindo o controle unificado de produtos espalhados por diversas filiais.
 
-- [x] **Controle Multi-Filial:** Armazena estoques distintos para cada unidade (Ex: Filial Centro, Norte, Sul).
-- [x] **Cadastro de Filiais:** Mantém dados de contato dos responsáveis por cada loja.
-- [x] **Cálculo de Estoque Global:** Soma automática do inventário de toda a rede.
-- [x] **Alertas de Estoque Baixo:** Identifica produtos com menos de 30 unidades e aponta em qual filial ocorre a escassez.
-- [x] **Relatórios Detalhados:** Listagens por produto, por filial ou visão geral da rede.
+O sistema foi modelado para atender a requisitos reais de negócio, como cálculo de estoque global, alertas de reposição e gestão de dados de contato das filiais.
 
-## 🗂️ Estrutura do Banco de Dados (Schema)
+## 🎯 Funcionalidades e Regras de Negócio
 
-O modelo utiliza uma estrutura relacional **N:N (Muitos-para-Muitos)** para conectar Produtos e Filiais através da tabela de Estoque.
+O banco de dados foi projetado para responder às seguintes perguntas de negócio:
+
+- [x] **Controle de Estoque por Filial:** Quanto de cada produto existe em cada loja?
+- [x] **Estoque Unificado:** Qual o total de produtos somando todas as unidades da rede?
+- [x] **Alerta de Reposição:** Quais produtos estão com "Estoque Baixo" (menos de 30 unidades) e em qual filial isso ocorre?
+- [x] **Gestão de Filiais:** Cadastro de lojas e contato dos responsáveis.
+- [x] **Relatórios Gerenciais:** Listagens completas para auditoria de inventário.
+
+## 🗂️ Estrutura do Repositório
+
+* `JuccaEstoque.mwb`: Arquivo de modelagem visual (**MySQL Workbench**). Contém o Diagrama Entidade-Relacionamento (DER).
+* `script.sql`: Script DDL/DML completo. Cria o banco, as tabelas e insere dados fictícios para teste.
+* `README.md`: Documentação do projeto.
+
+## 🛠️ Modelagem de Dados
+
+O projeto utiliza uma modelagem **Muitos-para-Muitos (N:N)** para associar Produtos e Filiais.
 
 ### Diagrama Simplificado
-`Produtos` ↔ `Estoque` ↔ `Filiais`
+> **Produtos** `(1:N)` ↔ `(N:1)` **Estoque** `(1:N)` ↔ `(N:1)` **Filiais**
 
-### Tabelas
-1. **Produtos:** Catálogo de itens (Nome, Descrição).
-2. **Filiais:** Dados das lojas (Nome, Contato do Responsável, Telefone).
-3. **Estoque:** Tabela associativa. Define **quanto** de **qual produto** existe em **qual filial**.
-
-## 🛠️ Tecnologias Utilizadas
-
-* **SQL (Standard):** Compatível com MySQL, MariaDB, PostgreSQL.
-* **MySQL Workbench:** Utilizado para modelagem visual (arquivo `.mwb` incluso).
+* **Tabela Produtos:** Catálogo único de itens.
+* **Tabela Filiais:** Cadastro das lojas físicas.
+* **Tabela Estoque:** Tabela associativa que define a *quantidade* de um produto em uma filial específica.
 
 ## 🚀 Como Executar
 
-### 1. Importando o Modelo Visual
-O arquivo `JuccaEstoque.mwb` pode ser aberto diretamente no **MySQL Workbench**:
-1. Abra o MySQL Workbench.
-2. Vá em `File` > `Open Model`.
-3. Selecione o arquivo `.mwb` deste repositório para visualizar o Diagrama ER (Entidade-Relacionamento).
+Você pode visualizar ou rodar este projeto de duas formas:
 
-### 2. Rodando o Script SQL
-Para criar o banco e inserir os dados de teste:
-1. Copie o conteúdo do arquivo `script.sql` (ou o código gerado).
-2. Cole no seu editor SQL favorito (DBeaver, Workbench, phpMyAdmin).
-3. Execute o script completo.
+### Opção 1: Visualizar o Modelo (Gráfico)
+1. Tenha o **MySQL Workbench** instalado.
+2. Baixe e abra o arquivo `JuccaEstoque.mwb`.
+3. Você verá o diagrama EER completo com os relacionamentos visuais.
+
+### Opção 2: Rodar o Banco de Dados (SQL)
+1. Abra seu SGBD favorito (MySQL Workbench, DBeaver, phpMyAdmin).
+2. Abra o arquivo `script.sql`.
+3. Execute todo o script. Ele irá:
+    * Criar as tabelas (`CREATE TABLE`).
+    * Inserir dados de exemplo (`INSERT INTO`).
+    * Gerar os relatórios de teste automaticamente.
 
 ## 📊 Exemplos de Consultas (Queries)
 
-Aqui estão alguns dos relatórios principais que o sistema gera:
+Abaixo estão algumas das principais queries desenvolvidas no projeto:
 
-**Verificar produtos com Estoque Baixo (< 30 un):**
+**1. Identificar produtos com Estoque Baixo (< 30 un):**
 ```sql
 SELECT 
     p.nome_produto, 
     f.nome_filial,
-    e.quantidade
+    e.quantidade AS qtd_critica
 FROM Estoque e
 JOIN Produtos p ON e.id_produto = p.id_produto
 JOIN Filiais f ON e.id_filial = f.id_filial
